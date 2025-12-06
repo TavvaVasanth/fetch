@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather & Jokes Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    h1, h3 {
+      font-weight: 600;
+    }
+    .card {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      background: #4e73df;
+      color: white;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+    .btn-custom {
+      background: #1cc88a;
+      border: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    .btn-custom:hover {
+      background: #17a673;
+    }
+    .section-title {
+      margin-bottom: 15px;
+      color: #2c3e50;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="row g-4">
+      
+      <!-- Weather API -->
+      <div class="col-lg-6 col-md-12">
+        <h1 class="section-title text-center">🌤 Weather API</h1>
+        <div id="my"></div>
+      </div>
+
+      <!-- Jokes API -->
+      <div class="col-lg-6 col-md-12">
+        <h1 class="section-title text-center">😂 Jokes API</h1>
+        <div class="card">
+          <div class="card-header">
+            <h3>Random Joke</h3>
+          </div>
+          <div class="card-body text-center">
+            <p id="jokes" class="mb-3 text-muted">Click the button to get a joke!</p>
+            <button class="btn btn-primary w-100" onclick="joke()">Get Joke</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Weather API -->
+      <div class="col-lg-6 col-md-12">
+        <h1 class="section-title text-center">🌍 Open Weather API</h1>
+        <div class="card">
+          <div class="card-header">
+            <h3>Search Weather by City</h3>
+          </div>
+          <div class="card-body">
+            <form onsubmit="ope(event)">
+              <div class="mb-3">
+                <label for="va" class="form-label">Enter Location:</label>
+                <input type="text" class="form-control" id="va" placeholder="e.g. London" required>
+              </div>
+              <button class="btn btn-custom w-100 text-white">Submit</button>
+            </form>
+            <hr>
+            <h5 id="temp" class="mt-3 text-primary">Temperature: Enter the Location</h5>
+            <h6 id="rem" class="text-muted"></h6>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    async function display(){
+      let data = await fetch("https://api.open-meteo.com/v1/forecast?latitude=17.3850&longitude=78.4867&current_weather=true");
+      data = await data.json();
+      document.getElementById("my").innerHTML = `
+        <div class="card">
+          <div class="card-header"><h3>Current Weather</h3></div>
+          <div class="card-body text-center">
+            <h2 class="text-success">${data.current_weather.temperature}°C</h2>
+            <p>Latitude: ${data.latitude}, Longitude: ${data.longitude}</p>
+          </div>
+        </div>`;
+    }
+    display();
+
+    async function joke(){
+      let data = await fetch("https://api.chucknorris.io/jokes/random");
+      data = await data.json();
+      document.getElementById("jokes").innerHTML = data.value;
+    }
+
+    async function ope(e){
+      e.preventDefault();
+      let city = document.getElementById("va").value;
+      let data = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=e0fd9dbfc4c876eaef7dd92925d266b6&units=metric`);
+      data = await data.json();
+      if(data.cod == 200){
+        document.getElementById("temp").innerHTML = `Temperature: ${data.main.temp}°C at ${city}`;
+        document.getElementById("rem").innerHTML = `Latitude: ${data.coord.lat}, Longitude: ${data.coord.lon}`;
+      } else {
+        document.getElementById("temp").innerHTML = `${data.message}`;
+        document.getElementById("rem").innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>
